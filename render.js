@@ -56,7 +56,8 @@ function initial() {
 }
 function getImageByLevel() {
     const level = getLevel() || 1;
-    return `https://picsum.photos/seed/${level}/300`;
+    const imgSize = size * 100;
+    return `https://picsum.photos/seed/${level}/${imgSize}`;
 }
 function changeState(s, newGame) {
     if (newGame) {
@@ -128,13 +129,14 @@ async function start() {
         puzzle = create_grid(size);
         puzzleArray = puzzle.grid.flat();
 
-        const imgUrl = getImageByLevel();
+        const imgUrl = getImageByLevel(size);
         await preloadImage(imgUrl);
         IMG = imgUrl;
         state = "start";
 
         canvas.innerHTML = "";
-        const cm = `Level ${level} ${gridSize > 3 ? "Hard(Special Level)" : "EASY"}`
+        const isSpecial = getSpecialGrid(level) !== null;
+        const cm = `Level ${level} ${isSpecial ? "Hard Level" : ""}`;
         const customMessage = document.createElement("div");
         customMessage.classList.add("puzzle_meta");
         customMessage.innerText = cm;
@@ -163,18 +165,14 @@ function init() {
 }
 
 function updateLevel() {
-    const prevlevel = localStorage.getItem(gameStorage);
-    if (!prevlevel) {
-        localStorage.setItem(gameStorage, 1);
-        return;
-    }
-    const level = Number(prevlevel) + 1;
+    let level = Number(localStorage.getItem(gameStorage)) || 0;
+    level += 1;
     localStorage.setItem(gameStorage, level);
 }
 function getLevel() {
     const prevlevel = localStorage.getItem(gameStorage);
     if (!prevlevel) return 1;
-    return prevlevel
+    return Number(prevlevel);
 
 }
 function getSpecialGrid(level) {
